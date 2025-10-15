@@ -69,13 +69,16 @@ def item_endpoint(key):
             return jsonify({"error":"not found"}), 404
         return jsonify({"result":"deleted"})
     
-# Vulnerable endpoint: reflects name into HTML without escaping
+# FIXED: Now escapes user input and adds CSP header
 @app.route("/vulnerable_echo")
 def vulnerable_echo():
     name = request.args.get("name", "")
-    # WARNING: raw insertion - this is intentionally vulnerable for the exercise
-    html = f"<h2>Hello {name}</h2>"
-    return html, 200, {"Content-Type": "text/html; charset=utf-8"}
+    # Fixed: Using escape to prevent XSS
+    html = f"<h2>Hello {escape(name)}</h2>"
+    return html, 200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'"
+    }
 
 # "Safe" echo uses escaping
 @app.route("/safe_echo")
